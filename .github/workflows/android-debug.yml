@@ -1,0 +1,35 @@
+name: Build CMF Companion APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cmf-watch-3-pro-companion-cloud-build.zip'
+      - '.github/workflows/android-debug.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q cmf-watch-3-pro-companion-cloud-build.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        working-directory: companion-main/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmf-companion-debug-apk
+          path: companion-main/android/app/build/outputs/apk/debug/*.apk
